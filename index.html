@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Csv Uploader</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        form {
+            margin-bottom: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        pre {
+            background-color: #f8f8f8;
+            padding: 10px;
+            border: 1px solid #ccc;
+            overflow-x: auto;
+        }
+
+        .csv-data {
+            margin-top: 20px;
+        }
+
+        .csv-data th {
+            background-color: #e2e2e2;
+        }
+
+        .csv-data td {
+            background-color: #fafafa;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h1>Upload CSV File</h1>
+    <form action="/upload" method="post" enctype="multipart/form-data" id="form">
+        <input type="file" name="file" accept=".csv" required>
+        <button type="submit">Upload</button>
+
+        <pre id="output"></pre>
+
+        <table class="csv-data">
+
+        </table>
+    </form>
+
+    <script>
+
+        document.getElementById('form').addEventListener('change', function (event) {
+            const fileInput = this.querySelector('input[type="file"]');
+            const file = fileInput.files[0];
+
+            // show file type on pre output
+            const output = document.getElementById('output');
+            output.textContent = `Selected file type: ${file.type || 'unknown'}`;
+
+            if (file) {
+        
+                if (file.type !== 'text/csv' && !file.name.endsWith('.csv')) {
+                    alert('Please select a valid CSV file.');
+                    fileInput.value = ''; // Clear the invalid file
+                }
+
+                let columns = [];
+                const reader = new FileReader();
+                reader.readAsText(file);
+
+                reader.onload = function (e) {
+                    const text = e.target.result;
+                    console.log(text);
+                    const rows = text.split('\n').filter(row => row.trim() !== '');
+                    const table = document.querySelector('.csv-data');
+                    table.innerHTML = ''; // Clear previous data
+
+                    rows.forEach((row, rowIndex) => {
+                        const tr = document.createElement('tr');
+                        const cells = row.split(',');
+
+                        cells.forEach((cell, cellIndex) => {
+                            let cellElement;
+                            if (rowIndex === 0) {
+                                cellElement = document.createElement('th');
+                                columns.push(cell.trim());
+                            } else {
+                                cellElement = document.createElement('td');
+                            }
+                            cellElement.textContent = cell.trim();
+                            tr.appendChild(cellElement);
+                        });
+
+                        table.appendChild(tr);
+                    });
+                };
+
+            }
+        });
+        document.getElementById('form').addEventListener('submit', function (event) {
+            const fileInput = this.querySelector('input[type="file"]');
+            const file = fileInput.files[0];
+            console.log(file);
+            if (file) {
+                const fileSizeInMB = file.size / (1024 * 1024);
+                if (fileSizeInMB > 5) { // 5 MB limit
+                    alert('File size exceeds 5 MB limit.');
+                    event.preventDefault();
+                }
+            }
+        });
+
+    </script>
+
+
+</body>
+
+</html>
