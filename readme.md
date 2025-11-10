@@ -75,9 +75,6 @@ Works in all modern browsers that support:
 - ES6 JavaScript
 - HTML5
 
-## License
-
-[Add your license here]
 
 ## Version
 
